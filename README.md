@@ -31,3 +31,7 @@ Sistema de estudo para o concurso da ALECE (Assembleia Legislativa do Ceará), c
 ## Licença
 
 Projeto interno para estudo (Saulo, Schaffer, Iza, Estela).
+
+## Versão
+
+Versão Beta 37
