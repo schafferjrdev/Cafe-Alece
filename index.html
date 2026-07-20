@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Café ALECE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#111;min-height:100vh}
+#app{max-width:600px;margin:0 auto;padding:0 16px 60px}
+button{cursor:pointer;font-family:inherit}
+input{font-family:inherit;font-size:13px;border:1px solid #d1d5db;border-radius:6px;padding:6px 10px;width:100%;background:#fff;outline:none}
+input:focus{border-color:#0F6E56}
+.header{padding:20px 0 0;margin-bottom:16px}
+.header h1{font-size:20px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.header p{font-size:12px;color:#6b7280;margin-bottom:14px}
+.tabs{display:flex;border-bottom:1px solid #e5e7eb}
+.tab{padding:8px 12px;background:none;border:none;border-bottom:2px solid transparent;font-size:12px;color:#9ca3af;display:flex;align-items:center;gap:4px}
+.tab.active{border-bottom-color:#0F6E56;color:#111;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px}
+.stat{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:10px 6px;text-align:center}
+.stat-num{font-size:22px;font-weight:600}
+.stat-lbl{font-size:10px;color:#9ca3af;margin-top:2px}
+.center{text-align:center;padding:48px 16px}
+.big-btn-circle{width:96px;height:96px;border-radius:50%;border:1px solid #6ee7b7;background:#d1fae5;font-size:36px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border-radius:8px;border:none;font-size:13px;font-weight:500;cursor:pointer;width:100%}
+.btn-green{background:#d1fae5;color:#065f46}
+.btn-gray{background:#f3f4f6;color:#374151;border:1px solid #e5e7eb}
+.btn-sm{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:6px;border:1px solid #e5e7eb;background:#f9fafb;color:#6b7280;font-size:12px;cursor:pointer}
+.sec-head{display:flex;align-items:center;gap:8px;margin:12px 0 7px}
+.badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:500}
+.q-card{border-radius:0 8px 8px 0;border:1px solid #e5e7eb;border-left:3px solid #ccc;padding:14px;margin-bottom:8px;background:#fff}
+.q-label{font-size:11px;font-weight:500;color:#9ca3af}
+.q-gab{padding:2px 10px;border-radius:6px;font-size:11px;font-weight:500;border:1px solid currentColor}
+.q-text{font-size:14px;line-height:1.65;margin:8px 0}
+.q-opt{font-size:13px;line-height:1.5;margin:2px 0;color:#6b7280}
+.q-opt.ok{color:#0F6E56;font-weight:500}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:14px;margin-bottom:8px}
+.drop-zone{border:1.5px dashed #d1d5db;border-radius:10px;padding:32px;text-align:center;cursor:pointer;background:#f9fafb;margin-bottom:12px;transition:border-color .2s}
+.drop-zone:hover,.drop-zone.drag{border-color:#0F6E56;background:#f0fdf4}
+.drop-zone.has-file{border-color:#0F6E56;background:#f0fdf4}
+.mode-toggle{display:flex;gap:6px;background:#f3f4f6;border-radius:8px;padding:4px;margin-bottom:18px}
+.mode-btn{flex:1;padding:8px;border:none;border-radius:6px;font-size:13px;background:transparent;color:#9ca3af;cursor:pointer}
+.mode-btn.active{background:#fff;color:#111;font-weight:500;box-shadow:0 0 0 1px #e5e7eb}
+.err{color:#ef4444;font-size:12px;margin-bottom:10px}
+.bar-wrap{height:4px;background:#f3f4f6;border-radius:2px;margin-bottom:10px;overflow:hidden}
+.bar-fill{height:100%;border-radius:2px;transition:width .3s}
+.mat-row{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:3px}
+.circle{width:16px;height:16px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid #d1d5db}
+.circle.done{border:none;color:#fff;font-size:9px}
+.pill{font-size:10px;color:#9ca3af;background:#f3f4f6;padding:1px 7px;border-radius:10px}
+.filter-btn{padding:4px 12px;border-radius:20px;font-size:12px;border:1px solid #e5e7eb;background:#f9fafb;color:#9ca3af;cursor:pointer;margin-right:5px;margin-bottom:6px}
+.filter-btn.active{font-weight:500}
+.cargo-btn{padding:4px 10px;border-radius:6px;font-size:11px;border:1px solid #e5e7eb;background:#f9fafb;color:#9ca3af;cursor:pointer;margin-right:4px;margin-bottom:4px}
+.cargo-btn.active{font-weight:500}
+.preview-box{background:#f9fafb;border-radius:8px;padding:12px;margin-bottom:16px}
+</style>
+  <!-- PDF.js para parser local -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+
+// ═══════════════════════════════════════════════════════════════════════
+// CONFIGURAÇÃO FIREBASE — preencha após criar seu projeto em firebase.google.com
+// Deixe em branco para usar localStorage (modo offline/local)
+// ═══════════════════════════════════════════════════════════════════════
+const FIREBASE_CONFIG = {
+  apiKey:            "",   // ex: "AIzaSyC..."
+  authDomain:        "",   // ex: "cafe-alece.firebaseapp.com"
+  databaseURL:       "",   // ex: "https://cafe-alece-default-rtdb.firebaseio.com"
+  projectId:         "",   // ex: "cafe-alece"
+  storageBucket:     "",
+  messagingSenderId: "",
+  appId:             ""
+};
+
+let _db = null;
+(function initFirebase(){
+  try {
+    const allFilled = Object.values(FIREBASE_CONFIG).every(v => v.length > 0);
+    if (!allFilled) { console.log('Firebase não configurado — usando localStorage.'); return; }
+    firebase.initializeApp(FIREBASE_CONFIG);
+    _db = firebase.database();
+    // Listener em tempo real: atualiza app quando outro usuário salva
+    _db.ref('cafe_alece').on('value', snap => {
+      const d = snap.val() || {};
+      const incomingQ   = JSON.stringify(d.q  || []);
+      const incomingCOV = JSON.stringify(d.v  || {});
+      const incomingS   = JSON.stringify(d.s  || null);
+      // Só re-renderiza se os dados mudaram (evita loop)
+      if(incomingQ !== JSON.stringify(Q) || incomingCOV !== JSON.stringify(COV)){
+        Q    = d.q   || [];
+        SESS = d.s   || null;
+        COV  = d.v   || {};
+        if(typeof render === 'function') render();
+      }
+    });
+    console.log('Firebase conectado ✓');const b=document.getElementById('sync-badge');if(b){b.textContent='☁️ online';b.style.background='#d1fae5';b.style.color='#065f46';}
+  } catch(e){ console.warn('Erro Firebase:', e.message); }
+})();
+const CARGOS={comum:{id:'comum',l:'Gerais Analista',f:'Gerais Analista',bg:'#fef3c7',fg:'#92400e',a:'#BA7517'},tecnico:{id:'tecnico',l:'Gerais Técnico',f:'Gerais Técnico',bg:'#fff7ed',fg:'#9a3412',a:'#c2410c'},sistemas_midias:{id:'sistemas_midias',l:'Sistemas',f:'Sistemas e Mídias Digitais',bg:'#dbeafe',fg:'#1d4ed8',a:'#185FA5'},designer:{id:'designer',l:'Design',f:'Design Gráfico',bg:'#ede9fe',fg:'#5b21b6',a:'#534AB7'},analista_dados:{id:'analista_dados',l:'Dados',f:'Análise de Dados',bg:'#d1fae5',fg:'#065f46',a:'#0F6E56'}};
+const CL=['comum','tecnico','sistemas_midias','designer','analista_dados'];
+const GRP=[{c:'sistemas_midias',n:'Saulo & Schaffer'},{c:'designer',n:'Iza'},{c:'analista_dados',n:'Estela'}];
+let Q=[],SESS=null,COV={},DRAWN={},TAB='session',FLT='all',MODE='pdf',STEP='upload',BANK_OPEN={};
+let DRAW_CARGO='comum',DRAW_N=5;
+let PDF_F=null,JSON_F=null,JSON_D=null,J_CARGO='comum',PEND=[],BUSY=false,ERR='',REV={};
+
+
+let EDITAL_OPEN={};
+function toggleEdital(k){EDITAL_OPEN[k]=!EDITAL_OPEN[k];render();}
+
+const EDITAL=[
+  {cargo:'comum',label:'Gerais Analista',color:'#BA7517',bg:'#fef3c7',fg:'#92400e',sections:[
+    {name:'Lingua Portuguesa',items:[
+      {name:'Leitura e interpretacao textual',al:['leitura','interpretac','compreens'],d:[
+        '1.1 Leitura, compreensao e interpretacao de textos',
+        '1.2 Estruturacao do texto e dos paragrafos',
+        '1.3 Articulacao: pronomes, nexos e operadores sequenciais',
+        '1.4 Significacao contextual de palavras e expressoes',
+        '1.5 Equivalencia e transformacao de estruturas',
+        '1.6 Linguagem verbal e nao verbal: icone, indice e simbolo',
+        '1.7 Modalizadores discursivos',
+      ]},
+      {name:'Sintaxe e construcao frasal',al:['sintaxe','coordenac','subordinac','periodo'],d:[
+        '2.1 Sintaxe: processos de coordenacao e subordinacao',
+        '2.2 Emprego de tempos e modos verbais',
+        '2.3 Pontuacao',
+        '2.4 Concordancia nominal e verbal',
+        '2.5 Regencia nominal e verbal',
+        '2.6 Pronomes: emprego, formas de tratamento e colocacao',
+        '2.7 Sintaxe do periodo simples e composto',
+      ]},
+      {name:'Morfologia e estrutura das palavras',al:['morfolog','formac','estrutura das palavras','adjetivo','substantivo','artigo','classe','flexao'],d:[
+        '3.1 Estrutura e formacao de palavras',
+        '3.2 Funcoes das classes de palavras',
+        '3.3 Flexao nominal e verbal',
+      ]},
+      {name:'Norma-padrao: ortografia e acentuacao',al:['ortografia','hifen','acentu','escrita','maiusc','convencoes'],d:[
+        '4.1 Ortografia oficial',
+        '4.2 Acentuacao grafica',
+      ]},
+      {name:'Tempos e modos verbais (especifico)',al:['conjugac','tempo','modo','verbo','locucc','correlac'],d:[
+        'Conjugacao verbal: reconhecimento e emprego',
+        'Modos: indicativo, subjuntivo e imperativo',
+        'Tempos: presente, preterito, futuro e suas nuances',
+        'Correlacao e locucao verbal',
+        'Questoes variadas de verbo',
+      ]},
+    ]},
+    {name:'Nocoes de Informatica',items:[
+      {name:'Hardware: armazenamento, memorias e perifericos',al:['hardware','memoria','periferico','armazenam'],d:[
+        'Dispositivos de armazenamento: HD, SSD, pen drive',
+        'Memorias: RAM, ROM, cache',
+        'Perifericos de entrada e saida',
+        'Extensoes e tipos de arquivo',
+      ]},
+      {name:'Sistemas Operacionais Windows/Linux',al:['sistema operacional','windows','linux','pasta','diretorio'],d:[
+        'Conceito de pastas, diretorios, arquivos e atalhos',
+        'Area de trabalho e area de transferencia',
+        'Manipulacao de arquivos e pastas',
+        'Uso dos menus, programas e aplicativos',
+      ]},
+      {name:'MS Office M365: Word, Excel, PowerPoint, OneDrive',al:['word','excel','powerpoint','office','m365','planilha'],d:[
+        'Word: edicao, formatacao, cabecalhos, tabelas, indices',
+        'Excel: celulas, formulas, funcoes, macros, graficos',
+        'PowerPoint: slides, apresentacoes, animacoes',
+        'OneDrive e SharePoint: armazenamento em nuvem',
+        'Controle de quebras e numeracao de paginas',
+      ]},
+      {name:'Correio eletronico e reunioes online',al:['e-mail','email','correio','teams','meet','zoom','videoconf'],d:[
+        'Preparo, envio e organizacao de mensagens',
+        'Anexacao de arquivos e boas praticas',
+        'Microsoft Teams: reunioes, canais, arquivos',
+        'Google Meet e Zoom: funcionalidades basicas',
+      ]},
+      {name:'Internet, intranet, extranet e navegadores',al:['internet','intranet','navegador','browser','url','https'],d:[
+        'Internet, intranet e extranet: conceitos e diferencas',
+        'Protocolos e servicos: HTTP, HTTPS, FTP, DNS',
+        'Sitios de busca e pesquisa na internet',
+        'URL, links e sites: conceitos',
+        'Navegadores: Firefox e Chrome',
+        'Computacao em nuvem e redes sociais',
+      ]},
+      {name:'Seguranca da informacao',al:['seguranca','antivirus','firewall','backup','malware'],d:[
+        'Principios de seguranca: confidencialidade, integridade, disponibilidade',
+        'Assinatura digital e certificacao',
+        'Procedimentos de seguranca e backup',
+        'Ferramentas: antivirus e firewalls',
+        'Malwares: virus, ransomware, phishing, spyware',
+        'Engenharia social e ataques comuns',
+      ]},
+      {name:'IA: conceitos basicos e tecnicas de prompts',al:['inteligencia artificial','prompt',' ia ','ai '],d:[
+        'Conceitos basicos de inteligencia artificial',
+        'Machine learning e deep learning: nocoes gerais',
+        'Tecnicas de prompts para uso de IAs generativas',
+        'Aplicacoes de IA no setor publico',
+      ]},
+    ]},
+    {name:'Legislacao e Etica',items:[
+      {name:'LGPD — Lei 13.709/2018',al:['lgpd','protecao de dados','13.709'],d:[
+        'Principios do tratamento de dados pessoais',
+        'Direitos do titular dos dados',
+        'Bases legais para tratamento',
+        'Agentes de tratamento: controlador e operador',
+        'ANPD: competencias e fiscalizacao',
+        'Penalidades e sancoes',
+      ]},
+      {name:'LAI — Lei 12.527/2011',al:['lai','acesso a informacao','12.527'],d:[
+        'Acesso a informacoes publicas: principios e diretrizes',
+        'Informacoes sigilosas e classificacao',
+        'Servico de Informacoes ao Cidadao (SIC)',
+        'Prazos e procedimentos de atendimento',
+        'Recursos e reclamacoes',
+      ]},
+      {name:'Etica, moral e funcao publica',al:['etica','moral','integridade','honestidade','decoro'],d:[
+        'Etica e moral: definicao e distincao',
+        'Valores, virtude, honestidade, integridade e decoro',
+        'Etica, democracia, cidadania e o papel do servidor',
+        'Conflito de interesses e improbidade administrativa',
+      ]},
+      {name:'Principios da Adm. Publica (LIMPE)',al:['legalidade','impessoalidade','moralidade','publicidade','eficiencia','limpe','principio'],d:[
+        'Legalidade: o servidor faz o que a lei permite',
+        'Impessoalidade: sem favorecimentos pessoais',
+        'Moralidade: boa-fe e probidade',
+        'Publicidade: transparencia dos atos',
+        'Eficiencia: qualidade e celeridade nos servicos',
+      ]},
+      {name:'Legislacao Interna da ALECE',al:['estatuto','9.826','pccr','17.091','regimento','751','estrutura','780','codigo de etica','783'],d:[
+        'Lei 9.826/1974: Estatuto dos Funcionarios Publicos Civis do Ceara',
+        'Lei 17.091/2019: Plano de Cargos, Carreira e Remuneracao da ALECE',
+        'Resolucao 751/2022: Regimento Interno da ALECE',
+        'Resolucao 780/2025: Estrutura Organizacional da ALECE',
+        'Resolucao 783/2026: Codigo de Etica e Conduta dos Servidores da ALECE',
+      ]},
+    ]},
+  ]},
+  {cargo:'sistemas_midias',label:'Sistemas e Midias Digitais',color:'#185FA5',bg:'#dbeafe',fg:'#1d4ed8',sections:[
+    {name:'Conhecimentos Especificos',items:[
+      {name:'Bases conceituais de midia e planejamento',al:['midia','planejamento','publico-alvo'],d:[
+        'Conceitos de midia: paga, propria e conquistada',
+        'Publico-alvo, segmentacao e posicionamento',
+        'Estrategias e planejamento de midia institucional',
+        'Classificacoes e formatos de midia',
+      ]},
+      {name:'Sistemas digitais: web, mobile, plataformas',al:['sistema digital','web','mobile','plataforma'],d:[
+        'Desenvolvimento e manutencao de sistemas para web e mobile',
+        'Desempenho, seguranca, usabilidade e acessibilidade',
+        'Integracao com bancos de dados e servicos digitais',
+        'Boas praticas de engenharia de software',
+        'Nocoes de seguranca da informacao em sistemas',
+      ]},
+      {name:'UX/UI, design centrado no usuario e acessibilidade',al:['ux','ui','usabilidade','design centrado'],d:[
+        'Fundamentos de UX (User Experience)',
+        'Design de interfaces (UI): hierarquia, contraste, espacamento',
+        'Design centrado no usuario (DCU)',
+        'Acessibilidade digital: WCAG, audiodescrição, legendas',
+        'Testes de usabilidade e feedback do usuario',
+      ]},
+      {name:'Producao multimidia: animacao, video, 3D, jogos',al:['animacao','multimidia','modelagem 3d','jogo digital'],d:[
+        'Animacao 2D e 3D: conceitos e ferramentas',
+        'Producao de videos institucionais e para redes sociais',
+        'Modelagem 3D e renderizacao',
+        'Jogos digitais: design e desenvolvimento basico',
+        'TV digital e dispositivos interativos',
+      ]},
+      {name:'Edicao e finalizacao audiovisual',al:['edicao','audiovisual','roteiro','captacao','finalizacao'],d:[
+        'Roteirizacao e storyboard',
+        'Captacao de som: microfones, gravadores, tratamento de audio',
+        'Captacao de imagem: enquadramento, iluminacao, camera',
+        'Edicao nao linear: softwares e fluxo de trabalho',
+        'Pos-producao: coloracao, efeitos, motion graphics',
+        'Formatos de exportacao para diferentes plataformas',
+        'Legendas e audiodescrição: padroes e normas',
+      ]},
+      {name:'Gestao de redes sociais e conteudo digital',al:['rede social','conteudo digital','storytelling','engajamento'],d:[
+        'Gestao de perfis e paginas institucionais',
+        'Producao de conteudo: texto, imagem, video, stories, reels',
+        'Storytelling institucional e narrativa visual',
+        'Engajamento: comentarios, compartilhamentos, alcance',
+        'Ferramentas de agendamento e monitoramento',
+        'Comportamento do publico digital por plataforma',
+      ]},
+      {name:'SEO, metricas e marketing de conteudo',al:['seo','metrica','alcance','trafego','conversao'],d:[
+        'SEO on-page e off-page: boas praticas',
+        'Palavras-chave, meta-tags e estrutura de URLs',
+        'Metricas: alcance, impressoes, CTR, engajamento, conversao',
+        'Analytics: Google Analytics, Insights das redes',
+        'Marketing de conteudo: funil e estrategia editorial',
+      ]},
+      {name:'Fotografia e design grafico institucional',al:['fotografia','design grafico','composicao','imagem'],d:[
+        'Composicao fotografica: regra dos tercos, enquadramento',
+        'Iluminacao natural e artificial',
+        'Hierarquia visual e design grafico basico',
+        'Tratamento de imagens para uso digital e impresso',
+        'Elaboracao de materiais graficos institucionais',
+      ]},
+      {name:'Coberturas jornalisticas e comunicacao publica',al:['cobertura','jornalism','comunicacao publica'],d:[
+        'Organizacao e planejamento de coberturas de eventos',
+        'Cobertura de sessoes, audiencias e atividades legislativas',
+        'Comunicacao publica online: transparencia e cidadania',
+        'Relacao com a imprensa e gestao de pauta',
+      ]},
+      {name:'Acessibilidade e combate a desinformacao',al:['acessibilidade','desinformacao','fake news','linguagem simples'],d:[
+        'Inclusao digital: acesso e equidade',
+        'Acessibilidade comunicacional: Libras, audiodescrição, leitura facil',
+        'Combate a desinformacao e fact-checking',
+        'Linguagem simples (Lei 15.263/2025 e Lei Estadual 18.246/2022)',
+      ]},
+    ]},
+  ]},
+  {cargo:'designer',label:'Design Grafico',color:'#534AB7',bg:'#ede9fe',fg:'#5b21b6',sections:[
+    {name:'Conhecimentos Especificos',items:[
+      {name:'Fundamentos do design e comunicacao visual',al:['fundamentos do design','gestalt','semiotica','comunicacao visual'],d:[
+        'Elementos visuais: ponto, linha, forma, textura, cor, escala e proporcao',
+        'Composicao visual: equilibrio, contraste, hierarquia e ritmo',
+        'Gestalt aplicada ao design: proximidade, semelhanca, continuidade',
+        'Semiotica e linguagem visual: signos e significados',
+        'Teoria da comunicacao aplicada ao design institucional',
+      ]},
+      {name:'Identidade visual e branding institucional',al:['identidade visual','branding','marca'],d:[
+        'Conceitos de identidade visual, marca e branding',
+        'Desenvolvimento de marcas e sistemas visuais',
+        'Manual de identidade visual: estrutura e padronizacao',
+        'Sinalização e comunicacao institucional',
+        'Gestao e preservacao da identidade visual',
+      ]},
+      {name:'Design editorial e producao grafica',al:['editorial','producao grafica','diagramacao','grid','impressao'],d:[
+        'Planejamento editorial e projeto grafico',
+        'Grid, colunas, margens e hierarquia tipografica',
+        'Diagramacao de livros, revistas, cartilhas e relatorios',
+        'Processos de impressao: offset, digital e grandes formatos',
+        'Acabamentos graficos e controle de qualidade',
+        'Fechamento de arquivos para impressao',
+      ]},
+      {name:'Tipografia',al:['tipografia','fonte','typeface','legibilidade'],d:[
+        'Historia e classificacao tipografica: serifa, sem serifa, script',
+        'Familias tipograficas e suas aplicacoes',
+        'Legibilidade e leiturabilidade',
+        'Hierarquia tipografica e espacamento',
+        'Microtipografia: kerning, tracking, leading',
+        'Composicao de textos editoriais e institucionais',
+      ]},
+      {name:'Ilustracao e producao visual',al:['ilustracao','infografico','storyboard'],d:[
+        'Ilustracao vetorial (Illustrator, Inkscape) e bitmap (Photoshop)',
+        'Infograficos: representacao visual de dados e informacoes',
+        'Storyboard e composicao narrativa',
+        'Linguagem visual aplicada ao setor publico',
+      ]},
+      {name:'Fotografia e audiovisual',al:['fotografia','audiovisual','enquadramento','iluminacao'],d:[
+        'Fundamentos de fotografia: exposicao, foco, profundidade de campo',
+        'Enquadramento, composicao, iluminacao e temperatura de cor',
+        'Direcao de fotografia institucional',
+        'Planejamento e acompanhamento de sessoes fotograficas',
+        'Roteiro visual e direcao de arte em producoes audiovisuais',
+      ]},
+      {name:'Tratamento e manipulacao de imagens',al:['tratamento de imagem','edicao de imagem','retoque'],d:[
+        'Edicao: correcao de cor, contraste e nitidez',
+        'Recorte, composicao e fotomontagem',
+        'Restauracao e otimizacao de imagens',
+        'Preparacao para impressao e meios digitais',
+        'Formatos graficos: JPG, PNG, SVG, PDF, TIFF',
+      ]},
+      {name:'Design digital e interfaces (UX/UI)',al:['wireframe','prototipo','responsivo','ux','ui'],d:[
+        'Fundamentos de UX (experiencia do usuario) e UI (interface)',
+        'Arquitetura da informacao',
+        'Wireframes e prototipacao (Figma, Adobe XD)',
+        'Design responsivo: adaptacao a diferentes telas',
+        'Acessibilidade digital: contraste, tamanho de fonte, WCAG',
+        'Interface grafica de sites, sistemas e apresentacoes',
+      ]},
+      {name:'Comunicacao visual e ambientacao espacial',al:['ambientacao','painel','sinalizacao','exposicao'],d:[
+        'Desenvolvimento de paineis e sinalizacao institucional',
+        'Design expositivo: stands, mostras e exposicoes',
+        'Comunicacao espacial e ergonomia visual',
+        'Acompanhamento de montagem e instalacao',
+      ]},
+      {name:'Softwares: Photoshop, Illustrator, InDesign, Figma',al:['photoshop','illustrator','indesign','figma','coreldraw'],d:[
+        'Adobe Photoshop: edicao e tratamento de imagens',
+        'Adobe Illustrator: ilustracao e design vetorial',
+        'Adobe InDesign: diagramacao editorial',
+        'Adobe Lightroom: tratamento fotografico',
+        'Figma e ferramentas de prototipacao e colaboracao',
+        'CorelDRAW: design grafico',
+        'Adobe Premiere e After Effects: nocoes basicas',
+      ]},
+      {name:'Acessibilidade e usabilidade',al:['acessibilidade','usabilidade','design universal','wcag'],d:[
+        'Principios de acessibilidade visual',
+        'Design universal: inclusao de todos os usuarios',
+        'Contraste, legibilidade e ergonomia visual',
+        'Diretrizes WCAG: niveis A, AA e AAA',
+        'Comunicacao acessivel no setor publico',
+      ]},
+      {name:'Direitos autorais e legislacao (Lei 9.610/1998)',al:['direito autoral','9.610','licenciamento','copyright'],d:[
+        'Lei 9.610/1998: Direitos Autorais',
+        'Uso de imagens, fotografias e obras de terceiros',
+        'Licencas: Copyright, Creative Commons, dominio publico',
+        'LGPD aplicada a materiais graficos e audiovisuais',
+        'LAI — Lei 12.527/2011: acesso a informacao',
+        'Normas institucionais de identidade visual',
+      ]},
+    ]},
+  ]},
+  {cargo:'analista_dados',label:'Analise de Dados',color:'#0F6E56',bg:'#d1fae5',fg:'#065f46',sections:[
+    {name:'Conhecimentos Especificos',items:[
+      {name:'Fundamentos de ciencia de dados',al:['fundamentos','ciencia de dados','ciclo de vida'],d:[
+        'Dado, informacao, conhecimento e inferencia estatistica',
+        'Tipos de dados: estruturados, semiestruturados e nao estruturados',
+        'Ciclo de vida do dado: coleta, armazenamento, processamento, analise, visualizacao e descarte',
+        'Fontes de dados legislativos: diarios oficiais, votacoes, orcamento',
+      ]},
+      {name:'Coleta e integracao: web scraping, APIs, ETL',al:['coleta','integracao','web scraping','api','etl'],d:[
+        'Web scraping: tecnicas e ferramentas',
+        'APIs REST: consumo e integracao',
+        'ETL (Extract, Transform, Load): pipelines de dados',
+        'Integracao de dados heterogeneos e interoperabilidade',
+        'Fontes abertas de dados governamentais',
+      ]},
+      {name:'Qualidade e governanca de dados',al:['qualidade','governanca','limpeza','metadados','catalogo'],d:[
+        'Dimensoes da qualidade: precisao, completude, consistencia e atualidade',
+        'Limpeza e pre-processamento: missing values, outliers, padronizacao',
+        'Catalogo de dados, linhagem e metadados',
+        'Governanca de dados: politicas e boas praticas',
+        'LGPD e LAI aplicadas ao ciclo de dados',
+      ]},
+      {name:'LGPD e LAI aplicadas a dados',al:['lgpd','lai','anonimizacao','protecao de dados'],d:[
+        'LGPD (Lei 13.709/2018): principios, bases legais e direitos do titular',
+        'LAI (Lei 12.527/2011) aplicada a dados legislativos',
+        'Anonimizacao e pseudonimizacao de dados',
+        'Seguranca da informacao em pipelines de dados',
+      ]},
+      {name:'Estatistica descritiva e EDA',al:['estatistica','eda','descritiva','analise exploratoria','outlier'],d:[
+        'Medidas de tendencia central: media, mediana, moda',
+        'Medidas de dispersao: variancia, desvio padrao, amplitude',
+        'Distribuicoes de probabilidade e correlacao',
+        'Analise exploratoria de dados (EDA)',
+        'Visualizacao de outliers: boxplot, histograma, scatter',
+      ]},
+      {name:'Clustering e agrupamento (K-means, DBSCAN, PCA)',al:['clustering','agrupamento','k-means','dbscan','pca'],d:[
+        'Tecnicas de agrupamento: K-means, DBSCAN, hierarquico',
+        'Avaliacao de clusters: silhouette, elbow method',
+        'Reducao de dimensionalidade: PCA (Analise de Componentes Principais)',
+        't-SNE para visualizacao em 2D/3D',
+      ]},
+      {name:'Classificacao e predicao (Machine Learning)',al:['classificacao','predicao','machine learning','regressao','random forest','xgboost'],d:[
+        'Regressao linear e logistica',
+        'Arvores de decisao e Random Forest',
+        'XGBoost e Gradient Boosting',
+        'Metricas de avaliacao: acuracia, precisao, recall, F1, ROC-AUC',
+        'Overfitting, underfitting e validacao cruzada',
+        'Hyperparameter tuning',
+      ]},
+      {name:'PLN e dados nao estruturados',al:['pln','nlp','processamento de linguagem','nao estruturado','sentimento'],d:[
+        'Processamento de linguagem natural (PLN/NLP)',
+        'Pre-processamento textual: tokenizacao, stemming, lemmatizacao',
+        'Extracao de informacoes de PDFs e documentos digitalizados',
+        'Analise de sentimentos em textos legislativos',
+        'Modelagem de topicos (LDA) e similaridade textual',
+      ]},
+      {name:'Visualizacao de dados e dashboards',al:['visualizacao','dashboard','power bi','tableau','metabase','serie temporal'],d:[
+        'Principios de visualizacao de dados: clareza e precisao',
+        'Power BI: criacao de relatorios e dashboards',
+        'Tableau e Metabase: alternativas de BI',
+        'Analise de series temporais (tramitacao legislativa, orcamento)',
+        'Simulacao e cenarios preditivos para apoio a comissoes',
+      ]},
+      {name:'Python, R, SQL e ferramentas (Jupyter, Git)',al:['python','pandas','numpy','scikit','sql','jupyter','git'],d:[
+        'Python: pandas, numpy, scikit-learn, matplotlib, seaborn',
+        'R para analise estatistica: tidyverse, ggplot2',
+        'SQL: consultas, joins, subconsultas, views e indices',
+        'Ambientes de notebook: Jupyter e Google Colab',
+        'Versionamento: Git e boas praticas (commits, branches)',
+      ]},
+      {name:'Etica em ciencia de dados: vieses, XAI, reproducibilidade',al:['etica','vies','xai','explicabilidade','reproducibilidade'],d:[
+        'Vieses algoritmicos: tipos, causas e mitigacao',
+        'Equidade e justica em modelos de machine learning',
+        'Explicabilidade de modelos (XAI): SHAP, LIME',
+        'Transparencia e auditabilidade de sistemas de IA',
+        'Reproducibilidade cientifica em analises legislativas',
+      ]},
+    ]},
+  ]},
+,
+  {cargo:'tecnico',label:'Gerais Técnico',color:'#c2410c',bg:'#fff7ed',fg:'#9a3412',sections:[
+    {name:'Lingua Portuguesa',items:[
+      {name:'Leitura e interpretacao textual',al:['leitura','interpretac','compreens'],d:[
+        '1.1 Leitura, compreensao e interpretacao de textos',
+        '1.2 Estruturacao do texto e dos paragrafos',
+        '1.3 Articulacao: pronomes, nexos e operadores sequenciais',
+        '1.4 Significacao contextual de palavras e expressoes',
+        '1.5 Equivalencia e transformacao de estruturas',
+        '1.6 Linguagem verbal e nao verbal: icone, indice e simbolo',
+        '1.7 Modalizadores discursivos',
+      ]},
+      {name:'Sintaxe e construcao frasal',al:['sintaxe','coordenac','subordinac','periodo'],d:[
+        '2.1 Sintaxe: coordenacao e subordinacao',
+        '2.2 Emprego de tempos e modos verbais',
+        '2.3 Pontuacao',
+        '2.4 Concordancia nominal e verbal',
+        '2.5 Regencia nominal e verbal',
+        '2.6 Pronomes: emprego, formas de tratamento e colocacao',
+        '2.7 Sintaxe do periodo simples e composto',
+      ]},
+      {name:'Morfologia e estrutura das palavras',al:['morfolog','formac','estrutura das palavras','adjetivo','substantivo','artigo','classe','flexao'],d:[
+        '3.1 Estrutura e formacao de palavras',
+        '3.2 Funcoes das classes de palavras',
+        '3.3 Flexao nominal e verbal',
+      ]},
+      {name:'Norma-padrao: ortografia e acentuacao',al:['ortografia','acentu','escrita'],d:[
+        '4.1 Ortografia oficial',
+        '4.2 Acentuacao grafica',
+      ]},
+    ]},
+    {name:'Raciocinio Logico',items:[
+      {name:'Estruturas logicas e deducao',al:['estrutura logica','logica','deducao','relacoes logicas'],d:[
+        'Estrutura logica de relacoes entre pessoas, lugares, objetos ou eventos',
+        'Deducao de novas informacoes a partir das relacoes fornecidas',
+        'Avaliacao das condicoes para estabelecer a estrutura logica',
+        'Logica proposicional: conectivos, tabelas-verdade e equivalencias',
+      ]},
+      {name:'Raciocinio verbal, matematico e sequencial',al:['raciocinio verbal','raciocinio matematico','sequencial','orientacao espacial'],d:[
+        'Raciocinio verbal: compreensao e analise de situacoes-problema',
+        'Raciocinio matematico aplicado: proporcao, porcentagem, juros',
+        'Raciocinio sequencial: series numericas e alfanumericas',
+        'Orientacao espacial e temporal',
+        'Formacao de conceitos e discriminacao de elementos',
+      ]},
+      {name:'Operacoes com conjuntos',al:['conjunto','diagrama de venn'],d:[
+        'Teoria dos conjuntos: uniao, intersecao, diferenca e complemento',
+        'Diagramas de Venn',
+        'Problemas de contagem com conjuntos',
+      ]},
+      {name:'Problemas aritmeticos, geometricos e matriciais',al:['aritmetico','geometrico','matricial','problema logico','tabela logica'],d:[
+        'Raciocinio em problemas aritmeticos (regra de tres, divisao proporcional)',
+        'Raciocinio em problemas geometricos (areas, perimetros, angulos)',
+        'Raciocinio em problemas matriciais: grids e tabelas',
+      ]},
+    ]},
+    {name:'Legislacao e Etica',items:[
+      {name:'LGPD — Lei 13.709/2018',al:['lgpd','protecao de dados','13.709'],d:[
+        'Principios do tratamento de dados pessoais',
+        'Direitos do titular dos dados e bases legais',
+        'ANPD: competencias e fiscalizacao',
+        'Penalidades e sancoes',
+      ]},
+      {name:'LAI — Lei 12.527/2011',al:['lai','acesso a informacao','12.527'],d:[
+        'Acesso a informacoes publicas: principios e diretrizes',
+        'Informacoes sigilosas e classificacao',
+        'Prazos, procedimentos e recursos',
+      ]},
+      {name:'Etica, moral e funcao publica',al:['etica','moral','integridade','honestidade','decoro'],d:[
+        'Etica e moral: definicao e distincao',
+        'Valores, virtude, honestidade, integridade e decoro',
+        'Etica, democracia, cidadania e o papel do servidor',
+      ]},
+      {name:'Principios da Adm. Publica (LIMPE)',al:['legalidade','impessoalidade','moralidade','publicidade','eficiencia','limpe'],d:[
+        'Legalidade, Impessoalidade, Moralidade, Publicidade e Eficiencia',
+        'Aplicacao dos principios na conduta do servidor',
+      ]},
+      {name:'Legislacao ALECE + Constituicao do CE',al:['estatuto','9.826','pccr','17.091','regimento','751','780','783','constituicao do ceara'],d:[
+        'Constituicao do Estado do Ceara: capitulo do Poder Legislativo Estadual',
+        'Lei 9.826/1974: Estatuto dos Funcionarios Publicos Civis do Ceara',
+        'Lei 17.091/2019: PCCR da ALECE',
+        'Resolucao 751/2022: Regimento Interno da ALECE',
+        'Resolucao 780/2025: Estrutura Organizacional da ALECE',
+        'Resolucao 783/2026: Codigo de Etica dos Servidores da ALECE',
+      ]},
+    ]},
+    {name:'Conhecimentos Especificos — Tecnico Legislativo',items:[
+      {name:'Redacao oficial e revisao de documentos',al:['redacao oficial','oficio','memorando','ata','portaria','expediente'],d:[
+        'Caracteristicas: clareza, precisao, concisao e impessoalidade',
+        'Documentos: atas, memorandos, oficios, portarias e circulares',
+        'Revisao gramatical: ortografia, concordancia, regencia e crase',
+        'Vicios de linguagem: redundancia, prolixidade e ambiguidade',
+        'Padronizacao documental: numeracao, timbre e formatacao',
+      ]},
+      {name:'Gestao documental, arquivologia e protocolo',al:['arquivologia','gestao documental','protocolo','arquivo','tramitacao','documento'],d:[
+        'Fundamentos arquivisticos e ciclo vital dos documentos',
+        'Teoria das Tres Idades: corrente, intermediario e permanente',
+        'Metodos de arquivamento: alfabetico, numerico, cronologico e geografico',
+        'Protocolo: recebimento, registro, classificacao e expedicao',
+        'Digitalizacao e gestao eletronica de documentos (GED)',
+      ]},
+      {name:'Processo legislativo e estrutura do Legislativo',al:['processo legislativo','proposicao','tramitacao','plenario','comissao','sessao legislativa'],d:[
+        'Estrutura: Mesa Diretora, Presidencia, Plenario e Comissoes',
+        'Proposicoes: projeto de lei, requerimento, indicacao e mocao',
+        'Tramitacao: protocolo, parecer, pauta, votacao e publicacao',
+        'Sistemas informatizados de tramitacao legislativa',
+      ]},
+      {name:'Administracao publica e rotinas administrativas',al:['administracao publica','processo administrativo','ato administrativo','rotina'],d:[
+        'Principios e organizacao da administracao publica',
+        'Rotinas e procedimentos administrativos do Legislativo',
+        'Atos administrativos: nocoes gerais',
+        'Instrucao e analise de processos administrativos',
+      ]},
+      {name:'Atendimento ao publico e comunicacao institucional',al:['atendimento','comunicacao institucional','orientacao ao usuario'],d:[
+        'Tecnicas de atendimento ao publico interno e externo',
+        'Escuta ativa e orientacao ao usuario',
+        'Comunicacao institucional: escrita e verbal',
+        'Relacoes interpessoais e postura profissional',
+      ]},
+      {name:'Ferramentas de trabalho tecnico-legislativo',al:['editor de texto','planilha','sistema de tramitacao','protocolo eletronico'],d:[
+        'Editores de texto e formatacao de documentos oficiais',
+        'Planilhas eletronicas: controle e acompanhamento',
+        'Sistemas de protocolo e gestao documental eletronico',
+        'Pesquisa e acompanhamento de processos e proposicoes',
+      ]},
+    ]},
+  ]}];
+
+function normalize(s){return(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function topicStatus(item,cargoId){
+  const als=item.al.map(normalize);
+  const match=q=>{
+    if(q.cargo!==cargoId)return false;
+    // Compara contra assunto (mais especifico, ex: "Memorias (RAM, ROM...)")
+    // e materia (mais generico, ex: "Informatica") combinados
+    const m=normalize(`${q.assunto||''} ${q.materia||''}`);
+    return als.some(a=>m.includes(a));
+  };
+  const qs=Q.filter(match);
+  return{inBank:qs.length>0,covered:qs.some(q=>(COV[q.materia]||0)>0),count:qs.length,times:Object.keys(COV).filter(m=>item.al.some(a=>normalize(m).includes(normalize(a)))).reduce((s,m)=>s+(COV[m]||0),0)};
+}
+
+function buildEdital(){
+  const totals={inBank:0,covered:0,total:0};
+  EDITAL.forEach(cg=>cg.sections.forEach(s=>s.items.forEach(it=>{
+    const st=topicStatus(it,cg.cargo);
+    totals.total++;if(st.inBank)totals.inBank++;if(st.covered)totals.covered++;
+  })));
+  const pct=totals.total?Math.round((totals.covered/totals.total)*100):0;
+  let h=`<div style="margin-bottom:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <p style="font-size:13px;color:#374151;font-weight:500">Cobertura geral</p>
+      <span style="font-size:13px;font-weight:600;color:#0F6E56">${totals.covered}/${totals.total} (${pct}%)</span>
+    </div>
+    <div style="height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-bottom:12px">
+      <div style="height:100%;width:${pct}%;background:#0F6E56;border-radius:4px"></div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#6b7280">
+      <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#0F6E56;vertical-align:middle;margin-right:3px"></span>Sorteado em sessao</span>
+      <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#f59e0b;vertical-align:middle;margin-right:3px"></span>No banco, nao sorteado</span>
+      <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#e5e7eb;border:1px solid #d1d5db;vertical-align:middle;margin-right:3px"></span>Sem questoes</span>
+      <span style="margin-left:auto;color:#9ca3af">▸ clique para detalhar</span>
+    </div>
+  </div>`;
+  EDITAL.forEach(cg=>{
+    const cgItems=cg.sections.flatMap(s=>s.items);
+    const cgCov=cgItems.filter(it=>topicStatus(it,cg.cargo).covered).length;
+    const cgBank=cgItems.filter(it=>topicStatus(it,cg.cargo).inBank).length;
+    const cgPct=cgItems.length?Math.round((cgCov/cgItems.length)*100):0;
+    h+=`<div style="margin-bottom:24px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <span class="badge" style="background:${cg.bg};color:${cg.fg}">${cg.label}</span>
+        <span style="font-size:11px;color:#9ca3af">${cgCov}/${cgItems.length} sorteados · ${cgBank} no banco</span>
+      </div>
+      <div style="height:4px;background:#e5e7eb;border-radius:2px;margin-bottom:10px;overflow:hidden">
+        <div style="height:100%;width:${cgPct}%;background:${cg.color};border-radius:2px"></div>
+      </div>`;
+    cg.sections.forEach((sec,sIdx)=>{
+      if(cg.sections.length>1)h+=`<p style="font-size:10px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">${esc(sec.name)}</p>`;
+      h+=`<div style="display:flex;flex-direction:column;gap:2px;margin-bottom:8px">`;
+      sec.items.forEach((item,idx)=>{
+        const key=`${cg.cargo}-${sIdx}-${idx}`;
+        const st=topicStatus(item,cg.cargo);
+        const open=EDITAL_OPEN[key];
+        const dot=st.covered?cg.color:st.inBank?'#f59e0b':'#e5e7eb';
+        const txtColor=st.covered?'#111':st.inBank?'#374151':'#9ca3af';
+        const hasDet=item.d&&item.d.length;
+        h+=`<div>
+          <div data-edital-toggle="${key}" style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:#fff;border:1px solid ${open?cg.color:'#e5e7eb'};border-radius:${open?'8px 8px 0 0':'8px'};cursor:${hasDet?'pointer':'default'}">
+            <div style="width:10px;height:10px;border-radius:50%;flex-shrink:0;background:${dot};border:${st.covered||st.inBank?'none':'1px solid #d1d5db'}"></div>
+            <span style="font-size:12px;color:${txtColor};flex:1;line-height:1.4">${esc(item.name)}</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+              ${st.inBank?`<span style="font-size:10px;color:#9ca3af;background:#f9fafb;padding:1px 6px;border-radius:8px">${st.count}q${st.times?' ×'+st.times:''}</span>`:''}
+              ${hasDet?`<span style="font-size:10px;color:${open?cg.color:'#d1d5db'};transition:transform .2s;display:inline-block;transform:${open?'rotate(90deg)':'none'}">▸</span>`:''}
+            </div>
+          </div>
+          ${open&&hasDet?`<div style="background:#fafafa;border:1px solid ${cg.color};border-top:none;border-radius:0 0 8px 8px;padding:8px 10px 8px 28px">
+            ${item.d.map(d=>`<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:4px;font-size:12px;color:#374151;line-height:1.5">
+              <span style="color:${cg.color};flex-shrink:0;margin-top:1px">›</span>
+              <span>${esc(d)}</span>
+            </div>`).join('')}
+          </div>`:''}
+        </div>`;
+      });
+      h+=`</div>`;
+    });
+    h+=`</div>`;
+  });
+  return h;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PARSER TEC CONCURSOS — port do tec_concursos_parser.py
+// Extrai questoes de PDFs do Tec Concursos diretamente no navegador
+// ═══════════════════════════════════════════════════════════════════════════
+
+const KW_ENUNCIADO = /(assinale|identifique|indique|aponte|analise|considere|classifique|marque|complete|observe|avalie|leia|no trecho|no per[ií]odo|no excerto|assim como|da mesma|sobre a|em rela[cç][aã]o|tendo por|quanto a|dentre|entre os|de acordo|na senten[cç]a|na passagem|[eé] correto|est[aá] correto|pode-se afirmar|acerca da|quanto ao|assinale o|assinale a|julgue|analise as|indique o|indique a)/i;
+
+function tcExtractGabarito(text) {
+  const gab = {};
+  const parts = text.split('Gabarito');
+  if (parts.length < 2) return gab;
+  const last = parts[parts.length - 1];
+  for (const m of last.matchAll(/(\d+)\)\s+([A-Ea-e])/g))
+    gab[parseInt(m[1])] = m[2].toLowerCase();
+  return gab;
+}
+
+function tcCleanText(text) {
+  // Remove cabecalhos de pagina do Tec Concursos
+  text = text.replace(/Tec Concursos[^\n]*\n+\d+ of \d+\n+https:\/\/www\.tecconcursos[^\n]*\n+/g, '\n');
+  // Remove timestamps
+  text = text.replace(/\n+\d{2}\/\d{2}\/\d{4},?\s*\d{2}:\d{2}\n+/g, '\n');
+  // Remove links Markdown [www...](https...)
+  text = text.replace(/\[www\.tecconcursos\.com\.br\/questoes\/(\d+)\]\([^)]+\)/g,
+                      'www.tecconcursos.com.br/questoes/$1');
+  // Remove secao Gabarito
+  text = text.replace(/\nGabarito[\s\S]*$/, '');
+  return '\n' + text;
+}
+
+function tcParseBloco(urlId, content, gabarito) {
+  content = content.replace(/Tec Concursos[^\n]*\n+\d+ of \d+\n+https:\/\/www\.tecconcursos[^\n]*\n+/g, '\n')
+                   .replace(/\n+\d{2}\/\d{2}\/\d{4},?\s*\d{2}:\d{2}\n+/g, '\n')
+                   .trim();
+  if (!content) return null;
+
+  // Banca / concurso / ano
+  let banca = 'IDECAN', concurso = '', ano = null, bancaEnd = 0;
+  const bancaM = content.match(/IDECAN\s*-\s*([^\n]+)/);
+  if (bancaM) {
+    concurso = bancaM[1].trim();
+    const anoMs = [...concurso.matchAll(/\b(20\d{2})\b/g)];
+    if (anoMs.length) ano = parseInt(anoMs[anoMs.length-1][1]);
+    bancaEnd = bancaM.index + bancaM[0].length;
+  }
+
+  // Materia / assunto
+  let materia = '', assunto = '';
+  const afterBanca = content.slice(bancaEnd);
+  const numM = afterBanca.match(/(?:^|\n)\s*(\d+)\)\s*/);
+  if (numM) {
+    const header = afterBanca.slice(0, numM.index).trim();
+    const headerLines = header.split('\n').map(l=>l.trim()).filter(Boolean)
+      .filter(l => !/^\([^)]*\)\/\d{4}/.test(l));
+    if (headerLines.length) {
+      const matLine = headerLines[headerLines.length-1];
+      const parts = matLine.split(' - ');
+      materia = parts[0].trim();
+      assunto = parts.length > 1 ? parts[1].trim() : '';
+    }
+  }
+
+  // Resto a partir do numero da questao
+  let resto = numM
+    ? afterBanca.slice(numM.index).replace(/^\s*\d+\)\s*/, '').trim()
+    : afterBanca.trim();
+
+  // Numero da questao
+  let numQ = null;
+  const numIniM = content.match(/(?:^|\n)\s*(\d+)\)\s*/);
+  if (numIniM) numQ = parseInt(numIniM[1]);
+
+  // Limpar URLs de imagens e referencias
+  resto = resto.replace(/\(https?:\/\/[^)]+\)\n?/g, '')
+               .replace(/(?:Dispon[ií]vel em|Fonte|Acesso em):[^\n]+\n?/g, '');
+
+  // Separar alternativas
+  const altFirst = resto.match(/(?:^|\n)([a-e])\)\s*/m);
+  const alternativas = {};
+  let preAlts = resto;
+
+  if (altFirst) {
+    preAlts = resto.slice(0, altFirst.index).trim();
+    const altStr = resto.slice(altFirst.index);
+    const altParts = altStr.split(/(?:^|\n)([a-e])\)\s*/m);
+    for (let j = 1; j < altParts.length; j += 2) {
+      const letra = altParts[j].trim();
+      const txt = (altParts[j+1]||'').replace(/\s+/g,' ').trim();
+      if ('abcde'.includes(letra)) alternativas[letra] = txt;
+    }
+  }
+
+  // Separar texto_base / enunciado
+  let enunciado = '', textoBase = '';
+  let splitOk = false;
+
+  // Nova heurística: Tenta dividir pelo final da citação da fonte, que é um
+  // marcador mais confiável do fim do texto de apoio.
+  const sourceRegex = /\([\s\S]*?(?:Fonte|Disponível em|adaptado de|https?:\/\/|www\.)[\s\S]*?\)/i;
+  const match = preAlts.match(sourceRegex);
+
+  if (match) {
+    const splitPos = match.index + match[0].length;
+    const potentialEnunciado = preAlts.substring(splitPos).trim();
+    // Verificação de sanidade: o que vem depois da fonte deve parecer uma questão.
+    if (potentialEnunciado.length > 15 && KW_ENUNCIADO.test(potentialEnunciado)) {
+      textoBase = preAlts.substring(0, splitPos).trim();
+      enunciado = potentialEnunciado;
+      splitOk = true;
+    }
+  }
+
+  // Fallback para a lógica antiga se a nova heurística falhar.
+  if (!splitOk) {
+    const paras = preAlts.split(/\n\n+/).map(p => p.trim()).filter(Boolean);
+    let lastIdx = -1;
+    paras.forEach((p,i) => { if (KW_ENUNCIADO.test(p)) lastIdx = i; });
+    if (lastIdx !== -1) {
+      textoBase = paras.slice(0, lastIdx).join('\n\n').trim();
+      enunciado = paras.slice(lastIdx).join('\n\n').trim();
+    } else {
+      enunciado = preAlts.trim();
+    }
+  }
+
+  // Limpar texto_base
+  textoBase = textoBase.replace(/Dispon[ií]vel em:[^\n]+/g,'')
+                       .replace(/Acesso em:[^\n]+/g,'')
+                       .replace(/Fonte:[^\n]+/g,'').trim();
+  if (textoBase.length > 800) textoBase = textoBase.slice(0,797)+'...';
+  // Colapsa word-wrap do PDF: linhas que nao terminam com pontuacao de fim viram espaco.
+  enunciado = enunciado
+    .replace(/[ \t]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/([^.!?:;,\-\u2014\n])\n(?![\n\d\-•*>]|[a-eA-E]\)|[IVXivx]{1,4}[.)\s])/g, '$1 ')
+    .replace(/[ \t]+/g, ' ')
+    .trim();
+
+  return {
+    id: numQ,
+    url: `https://www.tecconcursos.com.br/questoes/${urlId}`,
+    banca, concurso, ano, materia, assunto,
+    texto_base: textoBase,
+    enunciado,
+    alternativas,
+    gabarito: numQ ? (gabarito[numQ]||'') : '',
+  };
+}
+
+
+// Renderiza a pagina inteira como imagem SE ela tiver alguma imagem raster
+// embutida (fotos, graficos, mapas, etc.) — usado para anexar a questoes
+// que dependem de uma figura para fazer sentido.
+// ── Recorte preciso de figuras embutidas no PDF, com marcador de posicao ────
+// Em vez de capturar a pagina inteira, rastreamos a matriz de transformacao
+// (CTM) ao longo da operator list para descobrir o retangulo EXATO de cada
+// imagem, recortamos so aquele pedaco, e inserimos um marcador de texto
+// "[[IMG:id]]" na posicao correta do fluxo de leitura (entre as palavras
+// onde a imagem realmente estava, mesmo que seja no meio de uma frase).
+
+function tcMatMul(m1, m2) {
+  // aplica m1 primeiro, depois m2 (composicao no estilo PDF: novo = m1 x m2)
+  return [
+    m1[0]*m2[0] + m1[1]*m2[2],
+    m1[0]*m2[1] + m1[1]*m2[3],
+    m1[2]*m2[0] + m1[3]*m2[2],
+    m1[2]*m2[1] + m1[3]*m2[3],
+    m1[4]*m2[0] + m1[5]*m2[2] + m2[4],
+    m1[4]*m2[1] + m1[5]*m2[3] + m2[5],
+  ];
+}
+function tcApplyPt(m, x, y) {
+  return [m[0]*x + m[2]*y + m[4], m[1]*x + m[3]*y + m[5]];
+}
+
+// Retorna retangulos de cada imagem em DOIS espacos:
+//  - x0,y0,x1,y1: espaco de pixel (canvas renderizado) — usado para recortar
+//  - xPdf*,yPdf*: espaco do PDF (igual ao usado pelos itens de texto) —
+//    usado para descobrir ONDE no fluxo de leitura a imagem deve entrar
+async function tcExtractImageRects(page, viewport) {
+  const opList = await page.getOperatorList();
+  const OPS = pdfjsLib.OPS;
+  const fn = opList.fnArray, args = opList.argsArray;
+  let ctm = [1,0,0,1,0,0];
+  const stack = [];
+  const rects = [];
+
+  for (let i = 0; i < fn.length; i++) {
+    const op = fn[i];
+    if (op === OPS.save) {
+      stack.push(ctm.slice());
+    } else if (op === OPS.restore) {
+      if (stack.length) ctm = stack.pop();
+    } else if (op === OPS.transform) {
+      ctm = tcMatMul(args[i], ctm);
+    } else if (op === OPS.paintFormXObjectBegin) {
+      stack.push(ctm.slice());
+      const m = (args[i] && args[i][0]) || [1,0,0,1,0,0];
+      ctm = tcMatMul(m, ctm);
+    } else if (op === OPS.paintFormXObjectEnd) {
+      if (stack.length) ctm = stack.pop();
+    } else if (
+      op === OPS.paintImageXObject ||
+      op === OPS.paintJpegXObject ||
+      op === OPS.paintImageMaskXObject
+    ) {
+      const cornersPdf = [[0,0],[1,0],[0,1],[1,1]].map(([x,y]) => tcApplyPt(ctm, x, y));
+      const xsPdf = cornersPdf.map(c=>c[0]), ysPdf = cornersPdf.map(c=>c[1]);
+      const xPdf0=Math.min(...xsPdf), xPdf1=Math.max(...xsPdf);
+      const yPdf0=Math.min(...ysPdf), yPdf1=Math.max(...ysPdf);
+
+      const cornersPix = cornersPdf.map(([x,y]) => tcApplyPt(viewport.transform, x, y));
+      const xsPix = cornersPix.map(c=>c[0]), ysPix = cornersPix.map(c=>c[1]);
+      const x0=Math.min(...xsPix), x1=Math.max(...xsPix);
+      const y0=Math.min(...ysPix), y1=Math.max(...ysPix);
+
+      if (x1-x0 > 30 && y1-y0 > 30) {
+        rects.push({ x0,y0,x1,y1, xPdf0,yPdf0,xPdf1,yPdf1 });
+      }
+    }
+  }
+  return rects;
+}
+
+// Funde retangulos sobrepostos ou muito proximos (uma figura pode ser
+// composta por varias imagens — ex.: mascara + cor)
+function tcMergeRects(rects, gap = 4) {
+  let merged = rects.map(r => ({...r}));
+  let changed = true;
+  while (changed) {
+    changed = false;
+    outer:
+    for (let i = 0; i < merged.length; i++) {
+      for (let j = i+1; j < merged.length; j++) {
+        const a = merged[i], b = merged[j];
+        const overlapX = a.x0 - gap <= b.x1 && b.x0 - gap <= a.x1;
+        const overlapY = a.y0 - gap <= b.y1 && b.y0 - gap <= a.y1;
+        if (overlapX && overlapY) {
+          merged[i] = {
+            x0: Math.min(a.x0,b.x0), y0: Math.min(a.y0,b.y0),
+            x1: Math.max(a.x1,b.x1), y1: Math.max(a.y1,b.y1),
+            xPdf0: Math.min(a.xPdf0,b.xPdf0), yPdf0: Math.min(a.yPdf0,b.yPdf0),
+            xPdf1: Math.max(a.xPdf1,b.xPdf1), yPdf1: Math.max(a.yPdf1,b.yPdf1),
+          };
+          merged.splice(j,1);
+          changed = true;
+          break outer;
+        }
+      }
+    }
+  }
+  return merged;
+}
+
+// Recorta cada figura da pagina e devolve, alem do dataURL, a posicao
+// central no espaco do PDF (xMidPdf/yMidPdf) — usada para intercalar o
+// marcador da imagem entre os itens de texto na ordem correta de leitura.
+async function tcGetPageImages(page, pageNum) {
+  try {
+    const scale = 2.0; // resolucao boa para o recorte ficar nitido
+    const viewport = page.getViewport({ scale });
+    const rects = tcMergeRects(await tcExtractImageRects(page, viewport));
+    if (!rects.length) return [];
+
+    const canvas = document.createElement('canvas');
+    canvas.width = viewport.width; canvas.height = viewport.height;
+    const ctx = canvas.getContext('2d');
+    await page.render({ canvasContext: ctx, viewport }).promise;
+
+    const pad = 4;
+    const out = [];
+    rects.forEach((r, i) => {
+      const x0 = Math.max(0, Math.floor(r.x0 - pad));
+      const y0 = Math.max(0, Math.floor(r.y0 - pad));
+      const x1 = Math.min(canvas.width,  Math.ceil(r.x1 + pad));
+      const y1 = Math.min(canvas.height, Math.ceil(r.y1 + pad));
+      const w = x1 - x0, h = y1 - y0;
+      if (w < 30 || h < 30) return;
+
+      let cw = w, ch = h;
+      const maxW = 900;
+      if (cw > maxW) { ch = Math.round(ch * (maxW/cw)); cw = maxW; }
+
+      const crop = document.createElement('canvas');
+      crop.width = cw; crop.height = ch;
+      crop.getContext('2d').drawImage(canvas, x0, y0, w, h, 0, 0, cw, ch);
+
+      out.push({
+        id: `IMG_${pageNum}_${i}`,
+        dataUrl: crop.toDataURL('image/jpeg', 0.78),
+        yMidPdf: (r.yPdf0 + r.yPdf1) / 2,
+        xMidPdf: (r.xPdf0 + r.xPdf1) / 2,
+        xPdf0: r.xPdf0, yPdf0: r.yPdf0, xPdf1: r.xPdf1, yPdf1: r.yPdf1,
+      });
+    });
+    return out;
+  } catch (e) {
+    console.warn('Falha ao recortar imagens da pagina:', e);
+    return [];
+  }
+}
+
+// Apos o parser extrair a questao (com marcadores "[[IMG:IMG_p_i]]" ainda
+// no texto), resolve os marcadores: monta q.images (array de dataURLs na
+// ordem de aparicao) e renumera os marcadores no texto para indices locais
+// "[[IMG:0]]", "[[IMG:1]]"... que batem com essa nova ordem do array.
+function tcResolveImages(q, imageStore) {
+  const fields = ['texto_base', 'enunciado'];
+  const altKeys = Object.keys(q.alternativas || {});
+  const usedIds = [];
+  const re = /\[\[IMG:([\w]+)\]\]/g;
+
+  const scan = (val) => {
+    let m; re.lastIndex = 0;
+    while ((m = re.exec(val||''))) {
+      if (!usedIds.includes(m[1])) usedIds.push(m[1]);
+    }
+  };
+  fields.forEach(f => scan(q[f]));
+  altKeys.forEach(k => scan(q.alternativas[k]));
+
+  q.images = usedIds.map(id => imageStore[id]).filter(Boolean);
+
+  usedIds.forEach((id, idx) => {
+    const tagRe = new RegExp(`\\[\\[IMG:${id.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}\\]\\]`, 'g');
+    fields.forEach(f => { q[f] = (q[f]||'').replace(tagRe, `[[IMG:${idx}]]`); });
+    altKeys.forEach(k => { q.alternativas[k] = (q.alternativas[k]||'').replace(tagRe, `[[IMG:${idx}]]`); });
+  });
+  return q;
+}
+
+async function parseTecConcursosPDF(file, onProgress) {
+  // Configurar PDF.js worker
+  if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js nao carregado.');
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+  const arrayBuffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) }).promise;
+
+  let fullText = '';
+  const imageStore = {}; // { id: dataURL } — global, preenchido pagina a pagina
+  const PAGE_MARK = (n) => `\n\uE000PG${n}\uE000\n`;
+
+  for (let p = 1; p <= pdf.numPages; p++) {
+    if (onProgress) onProgress(p, pdf.numPages);
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+
+    // Recorta as figuras desta pagina ANTES de montar o texto, para poder
+    // intercalar o marcador na posicao certa do fluxo de leitura
+    const pageImgs = await tcGetPageImages(page, p);
+    pageImgs.forEach(im => { imageStore[im.id] = im.dataUrl; });
+
+    // O marcador de imagem entra no fluxo de texto como um "token" comum,
+    // ancorado no canto inferior-esquerdo da figura (onde normalmente fica
+    // o texto adjacente). Isso evita forcar quebra de paragrafo — a
+    // imagem vira so uma referencia inline ("[[IMG:n]]"), sem fragmentar
+    // a frase, mesmo que a figura seja mais alta que uma linha de texto.
+    // OBS: nao filtramos texto que "cai sob" a imagem — testamos isso antes
+    // e cortava texto real (a area da figura as vezes coincide com texto
+    // legitimo da pergunta, nao so decoracao).
+    const tokens = [
+      ...tc.items
+        .map(it => ({ type:'text', x: it.transform[4], y: it.transform[5], w: it.width||0, str: it.str||'' })),
+      ...pageImgs.map(im => ({ type:'img', x: im.xPdf0, y: im.yPdf0, w: (im.xPdf1-im.xPdf0), id: im.id })),
+    ];
+    tokens.sort((a,b) => {
+      const dy = b.y - a.y;
+      return Math.abs(dy) > 3 ? dy : a.x - b.x;
+    });
+
+    // Preserva estrutura do PDF com \n para dy>8. Colapso de word-wrap feito depois em tcParseBloco.
+    let pageTxt = '', lastY = null, lastX = null;
+    for (const tok of tokens) {
+      const isImg = tok.type === 'img';
+      const s = isImg ? `[[IMG:${tok.id}]]` : tok.str;
+      if (!isImg && !s.trim()) { if (s === ' ') pageTxt += ' '; continue; }
+
+      if (lastY !== null) {
+        const dy = Math.abs(tok.y - lastY);
+        if (dy > 18) {
+          pageTxt += '\n\n';
+        } else if (dy > 8) {
+          pageTxt += '\n';
+        } else if (lastX !== null && tok.x > lastX + 6) {
+          pageTxt += ' ';
+        }
+      }
+      pageTxt += s;
+      lastY = tok.y; lastX = tok.x + (isImg ? tok.w : (tok.w||0));
+    }
+    fullText += pageTxt + PAGE_MARK(p);
+  }
+
+  // CORREÇÃO DEFINITIVA: As tentativas anteriores usavam um regex "ganancioso" (\s*) que
+  // destruía quebras de parágrafo (`\n\n`) que ocorriam nas bordas das páginas.
+  // A solução correta é substituir APENAS o marcador de página exato (`\n<marker>\n`)
+  // por um único `\n`, replicando o comportamento da v14 e preservando toda a formatação.
+  fullText = fullText.replace(/\n\uE000PG\d+\uE000\n/g, '\n');
+
+  const gabarito = tcExtractGabarito(fullText); // Extrai gabarito do texto ja limpo
+  const cleaned  = tcCleanText(fullText);       // Limpa o texto de cabecalhos, etc.
+
+  // Dividir por URL do Tec Concursos
+  const urlRe = /www\.tecconcursos\.com\.br\/questoes\/(\d+)/g;
+  const parts  = cleaned.split(urlRe);
+  // parts: [pre, urlId, content, urlId, content, ...]
+
+  const questoes = [];
+  const seen = new Set();
+  for (let i = 1; i < parts.length; i += 2) {
+    const urlId  = parts[i].trim();
+    const conteudoRaw = parts[i+1] || '';
+    if (seen.has(urlId)) continue;
+    seen.add(urlId);
+    const conteudo = conteudoRaw.trim();
+
+    const q = tcParseBloco(urlId, conteudo, gabarito);
+    if (q && q.id !== null) {
+      tcResolveImages(q, imageStore);
+      questoes.push(q);
+    }
+  }
+
+  questoes.sort((a,b) => (a.id||0) - (b.id||0));
+
+  return {
+    format: 'tecconcursos_raw',
+    fonte: file.name,
+    source: file.name,
+    total: questoes.length,
+    questoes,
+  };
+}
+
+async function load(){
+  if(_db){
+    try{
+      const snap=await _db.ref('cafe_alece').once('value');
+      const d=snap.val()||{};
+      Q=d.q||[];SESS=d.s||null;COV=d.v||{};DRAWN=d.d||{};
+    }catch(e){console.warn('Erro ao carregar Firebase:',e);}
+  } else {
+    try{const q=localStorage.getItem('alece_q');if(q)Q=JSON.parse(q);}catch{}
+    try{const s=localStorage.getItem('alece_s');if(s)SESS=JSON.parse(s);}catch{}
+    try{const v=localStorage.getItem('alece_v');if(v)COV=JSON.parse(v);}catch{}
+    try{const d=localStorage.getItem('alece_d');if(d)DRAWN=JSON.parse(d);}catch{}
+  }
+  render();
+}
+function save(){
+  if(_db){
+    _db.ref('cafe_alece').set({q:Q,s:SESS,v:COV,d:DRAWN})
+      .catch(e=>console.warn('Erro ao salvar Firebase:',e));
+  } else {
+    try{localStorage.setItem('alece_q',JSON.stringify(Q));}catch{}
+    try{if(SESS)localStorage.setItem('alece_s',JSON.stringify(SESS));}catch{}
+    try{localStorage.setItem('alece_v',JSON.stringify(COV));}catch{}
+    try{localStorage.setItem('alece_d',JSON.stringify(DRAWN));}catch{}
+  }
+}
+
+const sh=a=>[...a].sort(()=>Math.random()-.5);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const cg=id=>CARGOS[id]||CARGOS.comum;
+const today=()=>new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function setTab(id){TAB=id;render();}
+function setFlt(id){FLT=id;render();}
+function setMode(id){MODE=id;ERR='';render();}
+function setJCargo(id){J_CARGO=id;render();}
+function toggleRev(id){REV[id]=!REV[id];render();}
+function delQ(id){if(!confirm('Excluir esta questão?'))return;Q=Q.filter(q=>q.id!==id);save();render();}
+function clearAll(){
+  if(!confirm('Limpar TODO o banco de questoes, progresso e sessao atual?\nEsta acao nao pode ser desfeita.'))return;
+  Q=[];COV={};DRAWN={};SESS=null;BANK_OPEN={};
+  if(_db) _db.ref('cafe_alece').remove().catch(()=>{});
+  try{localStorage.removeItem('alece_q');localStorage.removeItem('alece_s');localStorage.removeItem('alece_v');localStorage.removeItem('alece_d');}catch{}
+  save();render();
+}
+function toggleBank(id){BANK_OPEN[id]=!BANK_OPEN[id];render();}
+
+function newDraw(){SESS=null;ERR='';render();}
+function resetCov(){if(!confirm('Reiniciar todo o progresso?'))return;COV={};save();render();}
+function resetDrawn(){if(!confirm('Redefinir quais questões foram sorteadas?\nO banco de questões não será apagado.'))return;DRAWN={};COV={};SESS=null;save();render();}
+
+function draw(){
+  const pool=sh(Q.filter(q=>q.cargo===DRAW_CARGO&&!DRAWN[q.id]));
+  if(!pool.length){ERR='Todas as questões deste cargo já foram sorteadas. Use "Redefinir progresso" para recomeçar.';render();return;}
+  const picked=pool.slice(0,DRAW_N);
+  picked.forEach(q=>{DRAWN[q.id]=(DRAWN[q.id]||0)+1;if(q.materia)COV[q.materia]=(COV[q.materia]||0)+1;});
+  SESS={date:today(),cargo:DRAW_CARGO,questions:picked};
+  REV={};ERR='';
+  save();render();
+}
+function setDrawCargo(c){DRAW_CARGO=c;ERR='';render();}
+function setDrawN(n){DRAW_N=Math.max(1,parseInt(n)||1);render();}
+
+function waT(){
+  if(!SESS||!SESS.questions)return'';
+  const c=cg(SESS.cargo||'comum');
+  let t=`\u2615 *Caf\u00e9 ALECE \u2014 ${SESS.date}*\n\ud83d\udccc *${c.f}* (${SESS.questions.length} quest\u00e3o${SESS.questions.length>1?'s':''})\n\n`;
+  SESS.questions.forEach((q,i)=>{
+    t+=`*Q${i+1}${q.materia?' \u2014 '+q.materia:''}*\n${plainImgRefs(q.text)}\n`;
+    (q.options||[]).forEach(o=>t+=`${o}\n`);
+    t+='\n';
+  });
+  return t;
+}
+function copyWA(){
+  const t=waT();if(!t)return;
+  navigator.clipboard.writeText(t).then(()=>{
+    const b=document.getElementById('cpbtn');
+    if(b){b.textContent='\u2713 Copiado!';setTimeout(()=>{b.textContent='Copiar para WhatsApp';},2000);}
+  }).catch(()=>alert(waT()));
+}
+
+function setPendCargo(id,c){PEND=PEND.map(q=>q.id===id?{...q,cargo:c}:q);render();}
+function setPendMat(id,v){PEND=PEND.map(q=>q.id===id?{...q,materia:v}:q);}
+
+async function extractPdf(){
+  if(!PDF_F||BUSY)return;BUSY=true;ERR='';render();
+  try{
+    let progresso=0;
+    const result=await parseTecConcursosPDF(PDF_F,(p,tot)=>{
+      progresso=Math.round((p/tot)*100);
+      const el=document.getElementById('pdf-prog');
+      if(el)el.textContent=`Lendo pagina ${p}/${tot}...`;
+    });
+    if(!result.questoes.length)throw new Error('Nenhuma questao encontrada. Confirme que o PDF e do Tec Concursos.');
+    JSON_D={...result,cargo_default:'comum'};
+    JSON_F=PDF_F;
+    J_CARGO='comum';
+    STEP='json_review';
+  }catch(e){ERR='Erro ao processar PDF: '+(e.message||'tente novamente');}
+  BUSY=false;render();
+}
+function savePend(){Q=[...Q,...PEND];PEND=[];PDF_F=null;STEP='done';save();render();setTimeout(()=>{STEP='upload';TAB='session';render();},1800);}
+function backImport(){STEP='upload';PEND=[];JSON_D=null;JSON_F=null;render();}
+
+// Normaliza questão de qualquer formato (original TecConcursos ou app convertido)
+function normalizeQ(q,cargo,source){
+  const now=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  if(q.text!==undefined){
+    return{id:q.id||uid(),text:q.text||'',context:q.context||'',options:q.options||[],answer:q.answer||null,materia:q.materia||'Sem matéria',assunto:q.assunto||'',cargo,source:q.source||source,createdAt:q.createdAt||now,images:q.images||[]};
+  }
+  // Formato original TecConcursos: enunciado, alternativas (dict), gabarito
+  const alts=q.alternativas||{};
+  const options=['a','b','c','d','e'].filter(k=>alts[k]).map(k=>`${k.toUpperCase()}) ${alts[k]}`);
+  return{id:uid(),text:(q.enunciado||'').trim(),context:(q.texto_base||'').trim(),options,answer:(q.gabarito||'').toUpperCase()||null,materia:q.materia||'Língua Portuguesa',assunto:q.assunto||'',cargo,source:q.concurso||source,createdAt:now,images:q.images||[]};
+}
+
+function saveJson(){
+  if(!JSON_D)return;
+  const src=JSON_D.source||JSON_F?.name||'JSON';
+  Q=[...Q,...JSON_D.questoes.map(q=>normalizeQ(q,J_CARGO,src))];
+  JSON_D=null;JSON_F=null;STEP='done';save();render();setTimeout(()=>{STEP='upload';TAB='session';render();},1800);
+}
+
+function pickJson(f){
+  if(!f)return;ERR='';
+  const fr=new FileReader();
+  fr.onload=e=>{
+    try{
+      const p=JSON.parse(e.target.result);
+      if(!p.questoes||!Array.isArray(p.questoes))throw new Error("Campo 'questoes' nao encontrado.");
+      JSON_D=p;JSON_F=f;J_CARGO=p.cargo_default||'comum';STEP='json_review';
+    }catch(ex){ERR='JSON invalido: '+ex.message;}
+    render();
+  };fr.readAsText(f);
+}
+
+function render(){
+  const st={total:Q.length,comum:Q.filter(q=>q.cargo==='comum').length,tecnico:Q.filter(q=>q.cargo==='tecnico').length,sistemas_midias:Q.filter(q=>q.cargo==='sistemas_midias').length,designer:Q.filter(q=>q.cargo==='designer').length,analista_dados:Q.filter(q=>q.cargo==='analista_dados').length};
+  document.getElementById('app').innerHTML=buildApp(st);
+  bindEvents();
+}
+
+function buildApp(st){
+  return`<div id="app-inner">
+  <div class="header">
+    <h1>☕ Café ALECE</h1>
+    <p>Saulo · Schaffer · Iza · Estela &mdash; prova 16/08/2026 <span id="sync-badge" style="font-size:10px;padding:1px 6px;border-radius:8px;background:#f3f4f6;color:#9ca3af;margin-left:4px">local</span></p>
+    <div class="tabs">
+      ${[['session','☕','Sessão'],['bank','📚','Banco'],['progress','📊','Progresso'],['edital','📋','Edital'],['import','➕','Importar']].map(([id,ic,lb])=>`<button class="tab ${TAB===id?'active':''}" data-tab="${id}">${ic} ${lb}</button>`).join('')}
+    </div>
+  </div>
+  ${TAB==='session'?buildSession(st):TAB==='bank'?buildBank(st):TAB==='progress'?buildProgress():TAB==='edital'?buildEdital():buildImport()}
+  </div>`;
+}
+
+function buildStatCards(st){
+  return`<div class="stats">${CL.map(id=>{const c=cg(id);return`<div class="stat"><div class="stat-num" style="color:${c.a}">${st[id]||0}</div><div class="stat-lbl">${c.l}</div></div>`;}).join('')}</div>`;
+}
+
+function buildSession(st){
+  let h=buildStatCards(st);
+
+  // ── Sem sessão: mostrar formulário de sorteio ──────────────────────────────
+  if(!SESS){
+    if(!st.total) return h+`<div class="center"><div style="font-size:48px;margin-bottom:12px">📭</div>
+      <p style="color:#6b7280;margin-bottom:16px">Nenhuma questão no banco ainda.</p>
+      <button class="btn btn-gray" data-tab-go="import">➕ Importar questões</button></div>`;
+
+    // Disponibilidade por cargo
+    const avail=CL.reduce((o,id)=>{o[id]=Q.filter(q=>q.cargo===id&&!DRAWN[q.id]).length;return o;},{});
+    const cur=avail[DRAW_CARGO]||0;
+    const canDraw=cur>0;
+
+    h+=`<div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin-bottom:16px">
+      <p style="font-weight:600;color:#111;margin-bottom:12px;font-size:14px">Nova sessão</p>
+
+      <p style="font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Cargo / Matéria</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">
+        ${CL.filter(id=>st[id]>0).map(id=>{
+          const c=cg(id),act=DRAW_CARGO===id,n=avail[id];
+          return`<button data-dc="${id}" style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;
+            border:2px solid ${act?c.a:'#e5e7eb'};background:${act?c.bg:'#fff'};color:${act?c.fg:'#6b7280'};
+            font-size:12px;font-weight:${act?600:400};cursor:pointer">
+            ${esc(c.l)}
+            <span style="background:${act?c.a+'30':'#f3f4f6'};color:${act?c.a:'#9ca3af'};
+              font-size:10px;padding:1px 5px;border-radius:8px">${n} disp.</span>
+          </button>`;
+        }).join('')}
+      </div>
+
+      <p style="font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Quantidade de questões</p>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+        <button onclick="setDrawN(DRAW_N-1)" style="width:32px;height:32px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;font-size:16px;cursor:pointer;color:#374151">−</button>
+        <span style="font-size:20px;font-weight:700;color:#111;min-width:28px;text-align:center">${DRAW_N}</span>
+        <button onclick="setDrawN(DRAW_N+1)" style="width:32px;height:32px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;font-size:16px;cursor:pointer;color:#374151">+</button>
+        <span style="font-size:12px;color:#9ca3af">${cur>0?`${cur} disponíve${cur>1?'is':'l'} (não sorteadas)`:'nenhuma disponível'}</span>
+      </div>
+
+      ${ERR?`<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:12px;color:#dc2626">${esc(ERR)}</div>`:''}
+
+      <button id="draw-btn" ${canDraw?'':'disabled'} style="width:100%;padding:12px;border-radius:10px;border:none;
+        background:${canDraw?'#111':'#e5e7eb'};color:${canDraw?'#fff':'#9ca3af'};font-size:14px;font-weight:600;cursor:${canDraw?'pointer':'default'}">
+        ☕ Sortear ${DRAW_N} questão${DRAW_N>1?'s':''}
+      </button>
+      ${!canDraw&&st.total?`<p style="text-align:center;font-size:11px;color:#9ca3af;margin-top:8px">
+        Todas as questões deste cargo já foram sorteadas.
+        <button onclick="resetDrawn()" style="background:none;border:none;color:#3b82f6;cursor:pointer;font-size:11px">Redefinir progresso</button>
+      </p>`:''}
+    </div>`;
+    return h;
+  }
+
+  // ── Com sessão: mostrar questões ───────────────────────────────────────────
+  const c=cg(SESS.cargo||'comum');
+  const qs=SESS.questions||[];
+  h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div>
+      <span class="badge" style="background:${c.bg};color:${c.fg};font-size:12px">${c.f}</span>
+      <span style="font-size:11px;color:#9ca3af;margin-left:8px">${SESS.date}</span>
+    </div>
+    <button id="new-draw-btn" style="font-size:12px;color:#6b7280;background:none;border:1px solid #e5e7eb;border-radius:6px;padding:4px 10px;cursor:pointer">↩ Nova sessão</button>
+  </div>`;
+  qs.forEach((q,i)=>{ h+=buildQCard(q,`Q${i+1}`,c); });
+  h+=`<button class="btn btn-gray" id="cpbtn" style="margin-top:14px">Copiar para WhatsApp</button>`;
+  return h;
+}
+function buildSecHead(c,sub){return`<div class="sec-head"><span class="badge" style="background:${c.bg};color:${c.fg}">${c.f}</span><span style="font-size:11px;color:#9ca3af">${esc(sub)}</span></div>`;}
+
+function br(s){return esc(s||'').replace(/\n/g,'<br>');}
+
+// Marcador "[[IMG:n]]" vira uma referencia textual clicavel ("🖼 Figura n+1")
+// em vez de uma imagem embutida no meio da frase. A frase fica inteira e
+// legivel; a figura de verdade aparece numa galeria logo abaixo, com legenda.
+function plainImgRefs(text) {
+  return String(text||'').replace(/\[\[IMG:(\d+)\]\]/g, (_,n)=>`[Figura ${parseInt(n,10)+1}]`).replace(/\s+/g,' ').trim();
+}
+function renderTextImg(text, images) {
+  if (!text) return '';
+  const parts = String(text).split(/\[\[IMG:(\d+)\]\]/g);
+  let html = '';
+  for (let i = 0; i < parts.length; i++) {
+    if (i % 2 === 0) {
+      if (parts[i]) html += br(parts[i]);
+    } else {
+      const idx = parseInt(parts[i], 10);
+      const src = images && images[idx];
+      if (src) html += `<img src="${src}" loading="lazy" style="max-width:100%;border-radius:8px;border:1px solid #e5e7eb;display:block;margin:8px 0;cursor:zoom-in" onclick="event.stopPropagation();window.open(this.src,'_blank')">`;
+    }
+  }
+  return html;
+}
+// Imagens que existem em q.images mas nao tem marcador correspondente no
+// texto (dados legados, importados antes do sistema de marcador) — exibidas
+// como fallback ao final da questao.
+function imgOrphans(q) {
+  const used = new Set();
+  [q.context, q.text].forEach(t => {
+    if (t) [...String(t).matchAll(/\[\[IMG:(\d+)\]\]/g)].forEach(m => used.add(parseInt(m[1],10)));
+  });
+  return (q.images||[]).filter((_,i) => !used.has(i));
+}
+function buildImgGallery(images) {
+  if (!images || !images.length) return '';
+  return `<div style="display:flex;flex-direction:column;gap:10px;margin:10px 0">
+    ${images.map(src=>`<img src="${src}" loading="lazy" style="max-width:100%;border-radius:8px;border:1px solid #e5e7eb;display:block;cursor:zoom-in" onclick="event.stopPropagation();window.open(this.src,'_blank')">`).join('')}
+  </div>`;
+}
+function buildQCard(q,label,c){
+  const rev=REV[q.id];
+  const ctx=q.context||'';
+  const opts=(q.options||[]).map(opt=>{const ok=rev&&q.answer&&opt.trim().toUpperCase().startsWith(q.answer.toUpperCase());return`<div class="q-opt ${ok?'ok':''}">${ok?'✓ ':''}${renderTextImg(opt,q.images)}</div>`;}).join('');
+  return`<div class="q-card" style="border-left-color:${c.a}">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span class="q-label">${label} · ${esc(q.materia||'')}</span>
+      ${q.answer?`<button class="q-gab" data-rev="${q.id}" style="color:${c.a};background:${rev?c.bg:'transparent'}">${rev?'Gabarito: '+q.answer:'Gabarito'}</button>`:''}
+    </div>
+    ${ctx?`<div style="background:#f9fafb;border:1px solid #e5e7eb;border-left:3px solid #d1d5db;border-radius:4px 8px 8px 4px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:#6b7280;line-height:1.6">${renderTextImg(ctx,q.images)}</div>`:''}
+    <div class="q-text">${renderTextImg(q.text||'',q.images)}</div>
+    ${buildImgGallery(imgOrphans(q))}
+    ${opts}
+  </div>`;
+}
+
+function buildBank(st){
+  const fl=[{id:'all',l:`Todas (${st.total})`},...CL.map(id=>({id,l:`${cg(id).l} (${st[id]||0})`}))];
+  let h=`<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+    <div style="display:flex;flex-wrap:wrap;gap:5px">
+      ${fl.map(f=>{const c=f.id!=='all'?cg(f.id):null;const act=FLT===f.id;return`<button class="filter-btn ${act?'active':''}" data-flt="${f.id}" style="${act&&c?'background:'+c.bg+';color:'+c.fg+';border-color:'+c.a:act?'background:#111;color:#fff;border-color:#111':''}">${esc(f.l)}</button>`;}).join('')}
+    </div>
+    ${Q.length?`<button onclick="clearAll()" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:6px;border:1px solid #fecaca;background:#fff5f5;color:#ef4444;font-size:12px;cursor:pointer;white-space:nowrap">🗑 Limpar tudo</button>`:''}
+  </div>`;
+  const list=FLT==='all'?Q:Q.filter(q=>q.cargo===FLT);
+  if(!list.length)return h+`<div class="center"><div style="font-size:40px;margin-bottom:10px">📭</div><p style="font-size:13px;color:#9ca3af">${FLT==='all'?'Nenhuma questão ainda.':'Nenhuma nesta categoria.'}</p></div>`;
+  return h+list.map(q=>{
+    const c=cg(q.cargo);
+    const open=BANK_OPEN[q.id];
+    const timesDrawn=DRAWN[q.id]||0;
+    const opts=(q.options||[]);
+    return`<div style="border-left:3px solid ${c.a};border-radius:0 8px 8px 0;border:1px solid ${open?c.a:'#e5e7eb'};margin-bottom:6px;background:#fff;overflow:hidden">
+      <div data-bank-toggle="${q.id}" style="padding:10px 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px">
+            <span class="badge" style="background:${c.bg};color:${c.fg}">${c.l}</span>
+            ${q.materia?`<span class="badge" style="background:#f3f4f6;color:#374151">${esc(q.materia)}${q.assunto?' · '+esc(q.assunto):''}</span>`:''}
+            ${q.createdAt?`<span style="font-size:10px;color:#9ca3af;padding:2px 6px">📅 ${esc(q.createdAt)}</span>`:''}
+            ${(q.images&&q.images.length)?`<span style="font-size:10px;color:#7c3aed;padding:2px 6px;background:#ede9fe;border-radius:8px">🖼 imagem</span>`:''}
+            ${timesDrawn?`<span style="font-size:10px;color:#0F6E56;padding:2px 6px;background:#d1fae5;border-radius:8px">✓ sorteada ${timesDrawn}×</span>`:''}
+          </div>
+          ${open?'':`<p style="font-size:12px;color:#6b7280;line-height:1.5;margin:0">${esc(plainImgRefs(q.text).length>120?plainImgRefs(q.text).slice(0,120)+'…':plainImgRefs(q.text))}</p>`}
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+          <span style="font-size:10px;color:${open?c.a:'#d1d5db'};transition:.15s">${open?'▾':'▸'}</span>
+          <button data-del="${q.id}" onclick="event.stopPropagation()" style="background:none;border:none;color:#ef4444;font-size:13px;cursor:pointer;padding:2px 4px;line-height:1">🗑</button>
+        </div>
+      </div>
+      ${open?`<div style="border-top:1px solid ${c.a}20;padding:10px 12px;background:#fafafa">
+        ${q.context?`<div style="background:#f3f4f6;border-left:3px solid #d1d5db;padding:8px 10px;margin-bottom:10px;font-size:12px;color:#6b7280;line-height:1.6;border-radius:0 6px 6px 0">${renderTextImg(q.context,q.images)}</div>`:''}
+        <p style="font-size:13px;color:#111;line-height:1.65;margin-bottom:10px">${renderTextImg(q.text,q.images)}</p>
+        ${buildImgGallery(imgOrphans(q))}
+        ${opts.map(opt=>{const ok=q.answer&&opt.trim().toUpperCase().startsWith(q.answer.toUpperCase());return`<div style="padding:4px 8px;margin-bottom:3px;border-radius:6px;background:${ok?'#d1fae5':'transparent'};font-size:12px;color:${ok?'#065f46':'#374151'};border:1px solid ${ok?'#6ee7b7':'#e5e7eb'}">${ok?'✓ ':''}<span style="font-weight:${ok?600:400}">${renderTextImg(opt,q.images)}</span></div>`;}).join('')}
+        ${q.source?`<p style="font-size:10px;color:#9ca3af;margin-top:8px">Fonte: ${esc(q.source)}</p>`:''}
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function buildProgress(){
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><p style="font-size:13px;color:#6b7280">Matérias no banco e sessões realizadas.</p>${Object.keys(COV).length?'<button class="btn-sm" id="reset-cov">↺ Reiniciar</button>':''}</div>`;
+  CL.forEach(cid=>{
+    const c=cg(cid);
+    const mats=[...new Set(Q.filter(q=>q.cargo===cid).map(q=>q.materia).filter(Boolean))].sort();
+    const drawn=mats.filter(m=>(COV[m]||0)>0),notDr=mats.filter(m=>(COV[m]||0)===0);
+    const pct=mats.length?Math.round((drawn.length/mats.length)*100):0;
+    h+=`<div style="margin-bottom:24px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <span class="badge" style="background:${c.bg};color:${c.fg}">${c.f}</span>
+        <span style="font-size:11px;color:#9ca3af">${mats.length?`${drawn.length}/${mats.length} praticadas`:'sem questões'}</span>
+      </div>
+      ${mats.length?`<div class="bar-wrap"><div class="bar-fill" style="width:${pct}%;background:${c.a}"></div></div>`:''}
+      ${drawn.map(m=>{const cnt=Q.filter(q=>q.cargo===cid&&q.materia===m).length;return`<div class="mat-row"><div style="display:flex;align-items:center;gap:8px"><div class="circle done" style="background:${c.a}">✓</div><span style="font-size:12px;color:#111">${esc(m)}</span><span style="font-size:10px;color:#9ca3af">${cnt}q</span></div><span class="pill">×${COV[m]}</span></div>`;}).join('')}
+      ${notDr.map(m=>{const cnt=Q.filter(q=>q.cargo===cid&&q.materia===m).length;return`<div class="mat-row"><div style="display:flex;align-items:center;gap:8px"><div class="circle"></div><span style="font-size:12px;color:#6b7280">${esc(m)}</span><span style="font-size:10px;color:#9ca3af">${cnt}q</span></div></div>`;}).join('')}
+      ${!mats.length?`<div style="padding:10px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;font-size:12px;color:#9ca3af">Importe questões para ver o progresso.</div>`:''}
+    </div>`;
+  });
+  return h;
+}
+
+function buildImport(){
+  if(STEP==='done')return`<div class="center"><div style="font-size:52px;margin-bottom:14px">✅</div><h2 style="font-weight:600;color:#0F6E56;margin-bottom:6px">Questões salvas!</h2><p style="color:#9ca3af">Redirecionando…</p></div>`;
+  if(STEP==='pdf_review'){
+    return`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="font-size:15px;font-weight:600">${PEND.length} questão${PEND.length!==1?'ões':''} extraída${PEND.length!==1?'s':''}</h2><button class="btn-sm" onclick="backImport()">← Voltar</button></div>
+    ${PEND.map((q,i)=>`<div class="card" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:10px;color:#9ca3af;font-weight:500">#${i+1}</span><button data-rm="${q.id}" style="background:none;border:none;color:#ef4444;font-size:11px;cursor:pointer">✕ Remover</button></div>
+      <p style="font-size:12px;line-height:1.5;margin-bottom:8px">${esc(q.text.length>160?q.text.slice(0,160)+'…':q.text)}</p>
+      <div style="margin-bottom:8px"><label style="font-size:10px;color:#9ca3af;display:block;margin-bottom:4px;font-weight:500">MATÉRIA</label><input value="${esc(q.materia||'')}" data-mat="${q.id}" placeholder="Ex: Língua Portuguesa"/></div>
+      <div>${CL.map(cid=>{const c=cg(cid);return`<button class="cargo-btn ${q.cargo===cid?'active':''}" data-pc="${q.id}" data-cargo="${cid}" style="${q.cargo===cid?'background:'+c.bg+';color:'+c.fg+';border-color:'+c.a:''}">${c.l}</button>`;}).join('')}</div>
+    </div>`).join('')}
+    ${PEND.length?`<button class="btn btn-green" onclick="savePend()">✓ Salvar ${PEND.length} questão${PEND.length!==1?'ões':''}</button>`:''}`;
+  }
+  if(STEP==='json_review'&&JSON_D){
+    const cnt={};JSON_D.questoes.forEach(q=>{cnt[q.materia||'Sem matéria']=(cnt[q.materia||'Sem matéria']||0)+1;});
+    const sorted=Object.entries(cnt).sort((a,b)=>b[1]-a[1]),mx=sorted[0]?.[1]||1;
+    const prev=JSON_D.questoes[0];
+    return`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="font-size:15px;font-weight:600">${JSON_D.total||JSON_D.questoes.length} questões</h2><button class="btn-sm" onclick="backImport()">← Voltar</button></div>
+    ${JSON_D.source?`<p style="font-size:12px;color:#9ca3af;margin-bottom:12px">${esc(JSON_D.source)}</p>`:''}
+    <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:14px;margin-bottom:16px">
+      <p style="font-size:12px;font-weight:600;margin-bottom:10px">Distribuição por matéria</p>
+      ${sorted.map(([m,c])=>`<div style="margin-bottom:5px"><div style="display:flex;justify-content:space-between;margin-bottom:2px"><span style="font-size:11px;color:#6b7280">${esc(m)}</span><span style="font-size:11px;color:#9ca3af">${c}</span></div><div style="height:4px;background:#e5e7eb;border-radius:2px;overflow:hidden"><div style="height:100%;width:${(c/mx)*100}%;background:${cg(J_CARGO).a};border-radius:2px"></div></div></div>`).join('')}
+    </div>
+    <div style="margin-bottom:16px"><label style="font-size:12px;font-weight:600;display:block;margin-bottom:8px">Cargo para todas as questões</label><div>${CL.map(cid=>{const c=cg(cid);return`<button class="cargo-btn ${J_CARGO===cid?'active':''}" data-jc="${cid}" style="padding:6px 14px;font-size:12px;margin-bottom:4px;${J_CARGO===cid?'background:'+c.bg+';color:'+c.fg+';border-color:'+c.a:''}">${c.f}</button>`;}).join('')}</div></div>
+    ${prev?`<div class="preview-box"><p style="font-size:11px;color:#9ca3af;font-weight:500;margin-bottom:6px">PRÉVIA — Q1</p><p style="font-size:12px;line-height:1.5;color:#111">${esc((prev.text||'').slice(0,200))}${(prev.text||'').length>200?'…':''}</p>${(prev.options||[]).slice(0,3).map(o=>`<p style="font-size:11px;color:#6b7280;margin-top:2px">${esc(o)}</p>`).join('')}</div>`:''}
+    <button class="btn btn-green" onclick="saveJson()">✓ Salvar ${JSON_D.total||JSON_D.questoes.length} questões como ${cg(J_CARGO).f}</button>`;
+  }
+  const pdfActive=MODE==='pdf';
+  return`<div class="mode-toggle"><button class="mode-btn ${pdfActive?'active':''}" data-mode="pdf">📄 PDF (Tec Concursos)</button><button class="mode-btn ${!pdfActive?'active':''}" data-mode="json">📋 JSON</button></div>
+  ${pdfActive?`<p style="font-size:13px;color:#6b7280;margin-bottom:12px">Parser local: extrai questoes de PDFs do Tec Concursos diretamente no navegador. Rapido, sem IA, sem custo.</p>
+  <div class="drop-zone ${PDF_F?'has-file':''}" id="pdf-drop">${PDF_F?`<div style="font-size:28px;margin-bottom:8px">📄</div><p style="font-weight:500;color:#0F6E56;font-size:13px">${esc(PDF_F.name)}</p><p style="font-size:11px;color:#9ca3af">Clique para trocar</p>`:`<div style="font-size:28px;margin-bottom:8px">📄</div><p style="font-weight:600;font-size:13px">Clique para selecionar PDF</p><p style="font-size:11px;color:#9ca3af">ou arraste aqui</p>`}</div>
+  <input type="file" id="pdf-inp" accept="application/pdf" style="display:none">
+  ${ERR?`<p class="err">${esc(ERR)}</p>`:''}
+  <button class="btn ${PDF_F&&!BUSY?'btn-green':'btn-gray'}" id="ext-btn" ${BUSY?'disabled':''}>${BUSY?'🔄 Processando...':'🔍 Extrair questões do PDF'}</button>
+  <p style="font-size:11px;color:#9ca3af;text-align:center;margin-top:10px">10–30 s dependendo do tamanho do PDF.</p>`
+  :`<p style="font-size:13px;color:#6b7280;margin-bottom:12px">Importe o JSON gerado pelo script. Sem IA, instantâneo.</p>
+  <div class="drop-zone ${JSON_F?'has-file':''}" id="json-drop">${JSON_F?`<div style="font-size:28px;margin-bottom:8px">📋</div><p style="font-weight:500;color:#0F6E56;font-size:13px">${esc(JSON_F.name)}</p><p style="font-size:11px;color:#9ca3af">Clique para trocar</p>`:`<div style="font-size:28px;margin-bottom:8px">📋</div><p style="font-weight:600;font-size:13px">Clique para selecionar JSON</p><p style="font-size:11px;color:#9ca3af">ou arraste aqui</p>`}</div>
+  <input type="file" id="json-inp" accept="application/json,.json" style="display:none">
+  ${ERR?`<p class="err">${esc(ERR)}</p>`:''}`}`;
+}
+
+function bindEvents(){
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+  document.querySelectorAll('[data-tab-go]').forEach(b=>b.onclick=()=>setTab(b.dataset.tabGo));
+  document.querySelectorAll('[data-flt]').forEach(b=>b.onclick=()=>setFlt(b.dataset.flt));
+  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+  document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>toggleRev(b.dataset.rev));
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delQ(b.dataset.del));
+  document.querySelectorAll('[data-edital-toggle]').forEach(b=>b.onclick=()=>toggleEdital(b.dataset.editalToggle));
+  document.querySelectorAll('[data-bank-toggle]').forEach(b=>b.onclick=()=>toggleBank(b.dataset.bankToggle));
+  document.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>setDrawCargo(b.dataset.dc));
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{PEND=PEND.filter(q=>q.id!==b.dataset.rm);render();});
+  document.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>setPendCargo(b.dataset.pc,b.dataset.cargo));
+  document.querySelectorAll('[data-mat]').forEach(inp=>inp.onchange=e=>setPendMat(inp.dataset.mat,e.target.value));
+  document.querySelectorAll('[data-jc]').forEach(b=>b.onclick=()=>setJCargo(b.dataset.jc));
+  const dBtn=document.getElementById('draw-btn');if(dBtn)dBtn.onclick=draw;
+  const ndBtn=document.getElementById('new-draw-btn');if(ndBtn)ndBtn.onclick=newDraw;
+  const cpBtn=document.getElementById('cpbtn');if(cpBtn)cpBtn.onclick=copyWA;
+  const rcBtn=document.getElementById('reset-cov');if(rcBtn)rcBtn.onclick=resetCov;
+  const extBtn=document.getElementById('ext-btn');if(extBtn)extBtn.onclick=extractPdf;
+  const pdfInp=document.getElementById('pdf-inp');
+  if(pdfInp){pdfInp.onchange=e=>{const f=e.target.files[0];if(f?.type==='application/pdf'){PDF_F=f;ERR='';}else ERR='Selecione um PDF.';render();};}
+  const pdfDrop=document.getElementById('pdf-drop');
+  if(pdfDrop){pdfDrop.onclick=()=>document.getElementById('pdf-inp')?.click();pdfDrop.ondragover=e=>{e.preventDefault();pdfDrop.classList.add('drag');};pdfDrop.ondragleave=()=>pdfDrop.classList.remove('drag');pdfDrop.ondrop=e=>{e.preventDefault();pdfDrop.classList.remove('drag');const f=e.dataTransfer.files[0];if(f?.type==='application/pdf'){PDF_F=f;ERR='';}else ERR='Selecione um PDF.';render();};}
+  const jsonInp=document.getElementById('json-inp');
+  if(jsonInp){jsonInp.onchange=e=>pickJson(e.target.files[0]);}
+  const jsonDrop=document.getElementById('json-drop');
+  if(jsonDrop){jsonDrop.onclick=()=>document.getElementById('json-inp')?.click();jsonDrop.ondragover=e=>{e.preventDefault();jsonDrop.classList.add('drag');};jsonDrop.ondragleave=()=>jsonDrop.classList.remove('drag');jsonDrop.ondrop=e=>{e.preventDefault();jsonDrop.classList.remove('drag');pickJson(e.dataTransfer.files[0]);};}
+}
+
+load();
+</script>
+</body>
+</html>
